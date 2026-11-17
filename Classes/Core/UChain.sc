@@ -33,6 +33,7 @@ UChain : UEvent {
 	classvar <>presetManager;
 
 	classvar <>makeDefaultFunc;
+	classvar <>fromSoundFileFunc;
 	classvar <>nowPreparingChain;
 
 	var <units; //, <>groups;
@@ -68,6 +69,14 @@ UChain : UEvent {
 		preparedServersDict = IdentityDictionary( );
 		makeDefaultFunc = {
 			UChain( [ \sine, [ \freq, 440 ] ], \output ).duration_(10).fadeIn_(1).fadeOut_(1);
+		};
+		fromSoundFileFunc = { |path, startTime = 0|
+			var bsf = BufSndFile( path );
+			UChain(
+				startTime,
+				[ \bufSoundFile, [ \soundFile, bsf ] ],
+				[ \output, [ \numChannels, bsf.numChannels.asInteger ] ],
+			).useSndFileDur
 		};
 	}
 
@@ -177,6 +186,10 @@ UChain : UEvent {
 
     *default_ { |chain| makeDefaultFunc = { chain.deepCopy } }
     *default { ^makeDefaultFunc.value; }
+
+	*fromSoundFile { |path, startTime = 0|
+		^fromSoundFileFunc.value( path, startTime );
+	}
 
     //will this work ? Yes
 	duplicate{

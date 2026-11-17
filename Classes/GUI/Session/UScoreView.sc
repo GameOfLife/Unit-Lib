@@ -502,25 +502,39 @@ UScoreView {
 		scoreView.gridColor = Color.gray(0.4, 0.125);
 		scoreView.sliderWidth = 8;
 		scoreView.userView.view
-		    .canReceiveDragHandler_({
-                [ UChain, UScore ].includes(View.currentDrag.class) or: {
-	                View.currentDrag.class == Array && {
-	                	View.currentDrag.flat.every({ |item|
-		                	[ UChain, UScore ].includes(item.class)
-	                	})
-                	}
-                }
-            })
-            .receiveDragHandler_({ |sink, x, y|
-                View.currentDrag.postln;
-                if( View.currentDrag.class == Array ) {
-	               View.currentDrag.do({ |item|
-		               this.currentScore.addEventToEmptyTrack(item.deepCopy);
-	               });
-                } {
-                	this.currentScore.addEventToEmptyTrack(View.currentDrag.deepCopy);
-                };
-            })
+		.canReceiveDragHandler_({
+			[ UChain, UScore ].includes(View.currentDrag.class) or: {
+				View.currentDrag.class == Array && {
+					View.currentDrag.flat.every({ |item|
+						[ UChain, UScore ].includes(item.class)
+					})
+				}
+			} or: {
+				View.currentDrag.isString
+			} or: {
+				View.currentDrag.class == Array && {
+					View.currentDrag.every( _.isString )
+				}
+			}
+		})
+		.receiveDragHandler_({ |sink, x, y|
+			View.currentDrag.postln;
+			if( View.currentDrag.class == Array ) {
+				View.currentDrag.do({ |item|
+					if( item.isString ) {
+						this.currentScore.addEventToEmptyTrack( UChain.fromSoundFile( item ) );
+					} {
+						this.currentScore.addEventToEmptyTrack(item.deepCopy);
+					}
+				});
+			} {
+				if( View.currentDrag.isString ) {
+					this.currentScore.addEventToEmptyTrack( UChain.fromSoundFile( View.currentDrag ) );
+				} {
+					this.currentScore.addEventToEmptyTrack(View.currentDrag.deepCopy);
+				}
+			};
+		})
             .beginDragAction_({
                 this.selectedEvents;
             });
