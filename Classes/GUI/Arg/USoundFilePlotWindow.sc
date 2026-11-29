@@ -111,12 +111,14 @@ USoundFilePlotWindow {
 					MenuAction( "Align slices", {
 						this.slices = (..slices.size-1)
 						.linlin( 0, slices.size-1, slices[0], slices.last ).collect(_.asInteger);
+						slicesAction.value( this, this.slices );
 					}),
 					Menu(
 						*((2..9) ++ (10,12..16) ++ (20,24..32)).collect({ |i|
 							MenuAction( "%".format( i ), {
 								selectedSlices = [];
 								this.slices = (..i-1).linlin(0,i,0, soundFile.numFrames );
+								slicesAction.value( this, this.slices );
 							});
 						})
 					).title_( "Make slice grid" ),
