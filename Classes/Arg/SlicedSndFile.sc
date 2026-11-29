@@ -132,21 +132,47 @@ UWaveTableBuf : UDataBuf {
 
 USndFileSliceBuf : UDataBuf {
 
+	var <>sfNumFrames;
+
 	*initClass {
 		globalClassKeyDict.put( \ssl, this );
 	}
 
-	*new { |slices, bufSndFile, id|
-		if( bufSndFile.isKindOf( Symbol ).not ) {
-			 bufSndFile = bufSndFile !? _.path !? _.basename ? 'untitled';
-		};
-		^super.new( slices, bufSndFile, id );
+	*new { |data, bufSndFile, id|
+		var name, sfNumFrames;
+		name = bufSndFile !? _.path !? _.basename ? 'untitled';
+		sfNumFrames =  bufSndFile !? _.numFrames;
+		^super.new( data, name, id ).sfNumFrames_( sfNumFrames );
 	}
 
-	slices { ^this.data }
-	slices_ { |newSlices| this.data = newSlices }
+	slices { ^this.data[0,2..] }
+	slices_ { |newSlices, keepDurs = false|
+		if( keepDurs ) {
+			this.data = [
+				newSlices,
+				this.sliceDurs.wrapExtend( newSlices.size )
+			].flop.flat
+		} {
+			this.data = [
+				newSlices,
+				(newSlices ++ [ sfNumFrames ? -1 ]).differentiate[1..]
+			].flop.flat
+		};
+	}
 
-	dataForBuf { ^this.slices }
+	sliceDurs { ^this.data[1,3..] }
+	sliceDurs_ { |newDurs|
+		if( newDurs.notNil ) {
+			this.data = this.slices.collect({ |item, i|
+				[ item, newDurs.wrapAt( i ) ]
+			}).flat;
+		} {
+			this.data = [
+				this.slices,
+				(this.slices ++ [ sfNumFrames ? -1 ]).differentiate[1..]
+			].flop.flat
+		}
+	}
 
 }
 
@@ -161,7 +187,9 @@ SlicedBufSndFile : BufSndFile {
 
 	slices_ { |newSlices|
 		if( sliceBuf.isNil ) {
-			sliceBuf = USndFileSliceBuf( newSlices, this ).hasGlobal_( this.hasGlobal );
+			sliceBuf = USndFileSliceBuf( nil, this )
+			.slices_( newSlices )
+			.hasGlobal_( this.hasGlobal );
 		} {
 			sliceBuf.slices = newSlices;
 		};
