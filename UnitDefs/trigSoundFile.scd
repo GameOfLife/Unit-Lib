@@ -39,6 +39,8 @@ MultiChannelUdef( \trigSoundFile, {
 
 		rate = rate * \rateScale.kr( 1 ) * reverse.linlin(0,1,1,-1);
 
+	    bufnum = Latch.kr( bufnum, trigger );
+
 		sig = PlayBufCF.ar(
 			numChannels, bufnum, rate, trigger, pos * BufFrames.ir( bufnum ),
 			loop, crossfade, 4 // 4 voices
