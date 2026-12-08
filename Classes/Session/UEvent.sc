@@ -250,7 +250,7 @@ UEvent : UArchivable {
 		var tags;
 		tags = this.tags;
 		if( this.tags.size > 0 ) {
-			stream << ".tags_(" <<<* tags.asArray.sort << ")";
+			stream << ".tags_(" <<< tags.asArray.sort << ")";
 		};
 	}
 
