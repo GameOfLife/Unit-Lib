@@ -24,13 +24,14 @@ UScore : UEvent {
 	classvar <>updateWaitTime = 0.1;
 	classvar <>storeDisplayBounds = true;
 	classvar <>storeRecentScorePaths = true;
+	classvar <>nameAllocator, <>defaultName = "untitled %";
 
 	/*
 	*   events: Array[UEvent]
 	*/
 
 	//public
-	var <events, <name = "untitled";
+	var <events, <name;
 	var pos = 0, <loop = false;
 	var <playState = \stopped, <updatePos = true;
 	var <soloed, <softMuted;
@@ -63,6 +64,7 @@ UScore : UEvent {
 		openFunc = { |path|
 			this.readTextArchive( path );
 		};
+		nameAllocator = RingNumberAllocator(1,(2**31).asInteger-1);
 	}
 
 	*current { ^UScoreEditorGUI.current !? { |x| x.score } }
@@ -138,6 +140,7 @@ UScore : UEvent {
 	    soloed = [];
 	    softMuted = [];
 	    tempoMap = TempoMap.default.deepCopy;
+		name = name ?? { defaultName.format( nameAllocator.alloc ) };
 	    this.changed( \init );
 	}
 
