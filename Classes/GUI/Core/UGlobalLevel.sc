@@ -118,7 +118,7 @@ UGlobalGain {
 				});
 			^view;
 		} {
-			^view.front;
+			^view.findWindow.uFront;
 		};
 	}
 

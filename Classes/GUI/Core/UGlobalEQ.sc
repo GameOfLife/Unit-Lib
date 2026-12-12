@@ -67,7 +67,7 @@ UGlobalEQ {
 			});
 			^view;
 		} {
-			^view.front;
+			^view.view.findWindow.uFront;
 		};
 	}
 

@@ -14,7 +14,7 @@ UdefsGUI {
 
 	makeCurrent { |bool| if( bool == true ) { current = this } }
 
-	front { view.findWindow.front }
+	front { view.findWindow.uFront }
 
 	init { |parent, bounds|
 		if( parent.notNil ) {
