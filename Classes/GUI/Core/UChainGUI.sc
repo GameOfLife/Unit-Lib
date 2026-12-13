@@ -384,8 +384,8 @@ UChainGUI {
 		afterBuildAction = afterBuildAction.addFunc( action );
 	}
 
-	addToAll { all = all.add( this ) }
-	removeFromAll { all.remove( this ) }
+	addToAll { all = all.add( this ); this.class.changed( \all ); }
+	removeFromAll { all.remove( this ); this.class.changed( \all ); }
 
 	makeViews { |bounds|
 		RoundView.useWithSkin( skin ++ (RoundView.skin ? ()), {
@@ -2540,6 +2540,7 @@ voicerGUI = UGUI(
 
 	windowName_ { |name|
 		this.window.name = name;
+		this.class.changed( \all );
 	}
 
 	close {

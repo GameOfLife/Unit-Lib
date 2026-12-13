@@ -23,39 +23,57 @@ UMenuBarIDE {
 
 	classvar <>currentMenuName;
 	classvar <>sessionMenu;
-	classvar <>skipJack, <>windowsMenu, <>windowsCtrl;
+	classvar <>skipJack, <>windowsMenu, <>windowsCtrl1, <>windowsCtrl2;
 	classvar <>openRecentMenu;
 	classvar <>preferencesFunc;
 	classvar <>mode = \mainmenu, <>toolBar; // or \toolbar
 	classvar >allMenus;
 	classvar <>font;
 	classvar <>menuStripMode = \views; // or \toolbar
-	classvar <>autoUpdateWindowsMenu = false;
 
 	*initClass {
 		if ( thisProcess.platform.name !== 'osx' ) {
 			mode = \none;
 			menuStripMode = \toolbar;
 		};
+		this.makeWindowsCtrl;
 	}
 
 	*fillWindowsMenu {
-		if( windowsMenu.notNil && { windowsMenu.visible.not }) {
+		if( windowsMenu.notNil ) {
 			windowsMenu.actions.do(_.destroy);
 			windowsMenu.clear;
 
-			UScoreEditorGUI.all.do({ |gui|
-				windowsMenu.addAction(
-					MenuAction( gui.windowTitle, { gui.toFront } )
-				)
-			});
+			if( UScoreEditorGUI.all.size > 0 ) {
+				windowsMenu.addAction( MenuAction.separator( "Score editors" ) );
+				UScoreEditorGUI.all.do({ |gui|
+					windowsMenu.addAction(
+						MenuAction( gui.windowTitle, { gui.toFront } )
+					)
+				});
+			};
 
-			UChainGUI.all.do({ |gui|
-				windowsMenu.addAction(
-					MenuAction( gui.window.name, { gui.window !? _.front } )
-				)
-			});
+			if( UChainGUI.all.size > 0 ) {
+				windowsMenu.addAction( MenuAction.separator( "UChain editors" ) );
+				UChainGUI.all.do({ |gui|
+					if( gui.composite.parents.notNil ) {
+						windowsMenu.addAction(
+							MenuAction( gui.window.name, { gui.window !? _.uFront } )
+						)
+					};
+				});
+			};
 		};
+	}
+
+	*makeWindowsCtrl {
+		[ windowsCtrl1, windowsCtrl2 ].do(_.remove);
+		windowsCtrl1 = SimpleController( UScoreEditorGUI ).put( \all, {
+			this.fillWindowsMenu;
+		});
+		windowsCtrl2 = SimpleController( UChainGUI ).put( \all, {
+			this.fillWindowsMenu;
+		});
 	}
 
 	*registerMenu { |menuAction, name|
@@ -595,11 +613,8 @@ UMenuBarIDE {
 
 		skipJack !? _.stop;
 
-		if( autoUpdateWindowsMenu ) {
-			windowsMenu = Menu().title_( "Windows" ).font_( font );
-			skipJack = SkipJack( { this.fillWindowsMenu; }, 1.0, false, "ulib_menu" );
-			this.registerMenu( windowsMenu, "View" );
-		};
+		windowsMenu = Menu().title_( "Windows" ).font_( font );
+		this.registerMenu( windowsMenu, "View" );
 
 		if( this.mode == \mainmenu ) { MainMenu.prUpdate(); };
 	}

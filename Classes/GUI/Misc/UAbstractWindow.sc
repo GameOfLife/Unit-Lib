@@ -34,7 +34,7 @@ UAbstractWindow {
 
     toFront {
         if( window.isClosed.not ) {
-         window.front;
+         window.uFront;
         };
     }
 
