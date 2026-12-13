@@ -63,6 +63,12 @@ UMenuBarIDE {
 					};
 				});
 			};
+
+			if( windowsMenu.actions.size == 0 ) {
+				windowsMenu.enabled_( false );
+			} {
+				windowsMenu.enabled_( true );
+			};
 		};
 	}
 
@@ -615,6 +621,7 @@ UMenuBarIDE {
 
 		windowsMenu = Menu().title_( "Windows" ).font_( font );
 		this.registerMenu( windowsMenu, "View" );
+		this.fillWindowsMenu;
 
 		if( this.mode == \mainmenu ) { MainMenu.prUpdate(); };
 	}
