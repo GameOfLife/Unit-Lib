@@ -16,7 +16,7 @@ part of the Unit lib default UMapDefs set
 
 UMapDef( \impulse, { |freq = 2, phase = 0, range = #[0.0,1.0]|
 	var sig;
-	sig = Impulse.ar(freq, (phase + (\u_startPos.kr(0) * freq)).wrap(0,1)).range(*range);
+	sig = Impulse.ar(freq, (phase + (\u_startPos.kr(0) * DC.kr(freq))).wrap(0,1)).range(*range);
 	sig = T2K.kr( sig );
 	UMapOut.kr(sig);
 })
