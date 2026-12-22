@@ -864,6 +864,40 @@ UChain : UEvent {
 	    prepareTasks = prepareTasks.add( task );
 	}
 
+	isPrepared { ^units.every({ |item| item.preparedServers.notNil }) }
+
+	isPreparing {
+		^this.isPlaying.not && {
+			this.preparedServers.notNil && {
+				^units.any({ |item| item.preparedServers.isNil })
+			}
+		}
+	}
+
+	willPlay { ^this.prepareTasks.size > 0 }
+
+	playAnyway { |targets|
+		var task;
+		if( this.isPlaying.not && { this.willPlay.not } ) {
+			if( this.isPrepared ) {
+				this.start( targets );
+			} {
+				if( this.isPreparing ) {
+					task = fork {
+						while { this.isPrepared.not } {
+							0.05.wait;
+						};
+						this.start( targets );
+						prepareTasks.remove(task);
+					};
+					prepareTasks = prepareTasks.add( task );
+				} {
+					this.prepareAndStart( targets );
+				}
+			};
+		}
+	}
+
 	dispose {
 		units.do( _.dispose );
 		this.preparedServers.do({ |srv|
