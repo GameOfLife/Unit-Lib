@@ -131,4 +131,10 @@ UPopUpMenu {
 		^if( result === view, { this }, { result }); // be sure to replace view with base
 	}
 
+	respondsTo { arg ... args;
+		^if( super.respondsTo( *args ), true, { view.respondsTo( *args )});
+	}
+
+	asView { ^view }
+
 }
