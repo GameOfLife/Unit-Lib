@@ -23,6 +23,14 @@ UAuxOut : UAuxIn {
 
 }
 
+UAuxInFeedback : UAuxIn {
+
+	*ar { |bus = 0, numChannels = 1|
+		  ^InFeedback.ar( bus + FirstPrivateBus.ir + this.offset, numChannels );
+	}
+
+}
+
 UPrivateIn : UAuxIn {
 
 	classvar <>offset = 128;

@@ -26,6 +26,13 @@ defs = [
 	}, addToAll: false, extraPrefix: \aux_ )
 	.setSpec( \bus, UAuxIn.specs[ \bus ] ),
 
+	Udef( \internal_feedback, { |bus = 0|
+		var input;
+		input = UAuxInFeedback.ar( bus );
+		UOut.ar( 0, input );
+	}, addToAll: false, extraPrefix: \aux_ )
+	.setSpec( \bus, UAuxIn.specs[ \bus ] ),
+
 	Udef( \external, { |bus = 0|
 		var input;
 		input = SoundIn.ar( bus );
